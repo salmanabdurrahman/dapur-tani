@@ -42,6 +42,12 @@ class CartController extends Controller
             $product = Product::findOrFail($validated['product_id']);
             $price = $product->getDiscountedPrice() ?? $product->price;
 
+            // Validate MOQ
+            $validation = $product->validateQuantity($validated['quantity']);
+            if (!$validation['valid']) {
+                return back()->with('error', $validation['message']);
+            }
+
             if ($product->stock_quantity < $validated['quantity']) {
                 return back()->with('error', 'Stok produk tidak mencukupi.');
             }
@@ -94,6 +100,26 @@ class CartController extends Controller
         $validated = $request->validated();
 
         try {
+            // Get cart item to find product
+            $cartItem = Cart::get($validated['rowId']);
+            if (!$cartItem) {
+                return back()->with('error', 'Item tidak ditemukan di keranjang.');
+            }
+
+            // Find product and validate MOQ
+            $product = Product::find($cartItem->id);
+            if ($product) {
+                $validation = $product->validateQuantity($validated['quantity']);
+                if (!$validation['valid']) {
+                    return back()->with('error', $validation['message']);
+                }
+
+                // Check stock
+                if ($product->stock_quantity < $validated['quantity']) {
+                    return back()->with('error', 'Stok produk tidak mencukupi.');
+                }
+            }
+
             Cart::update($validated['rowId'], $validated['quantity']);
 
             return redirect()->route('cart.index')->with('success', 'Produk berhasil diperbarui di keranjang.');

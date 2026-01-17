@@ -38,6 +38,23 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Keranjang belanja Anda masih kosong.');
         }
 
+        // Validate MOQ for all cart items
+        $errors = [];
+        foreach ($cartItems as $item) {
+            $product = Product::find($item->id);
+            if ($product) {
+                $validation = $product->validateQuantity($item->qty);
+                if (!$validation['valid']) {
+                    $errors[] = $validation['message'];
+                }
+            }
+        }
+
+        if (!empty($errors)) {
+            $errorMessage = 'Beberapa produk tidak memenuhi minimal pembelian:<br>' . implode('<br>', $errors);
+            return redirect()->route('cart.index')->with('error', $errorMessage);
+        }
+
         return view('app.frontend.pages.checkout.index', compact('cartItems'));
     }
 
@@ -58,6 +75,24 @@ class CheckoutController extends Controller
 
         try {
             $user = $request->user();
+
+            // Re-validate MOQ before processing
+            $errors = [];
+            foreach (Cart::content() as $item) {
+                $product = Product::find($item->id);
+                if ($product) {
+                    $validation = $product->validateQuantity($item->qty);
+                    if (!$validation['valid']) {
+                        $errors[] = $validation['message'];
+                    }
+                }
+            }
+
+            if (!empty($errors)) {
+                DB::rollBack();
+                $errorMessage = 'Beberapa produk tidak memenuhi minimal pembelian:<br>' . implode('<br>', $errors);
+                return redirect()->route('cart.index')->with('error', $errorMessage);
+            }
 
             $order = Order::create([
                 'buyer_id' => $user->id,

@@ -96,27 +96,32 @@
                                 <span class="text-xl font-semibold text-slate-500">/ {{ $product->unit }}</span>
                             </p>
                         @endif
-                        <p class="text-sm text-slate-500 mt-1">Minimum pemesanan: 1 {{ $product->unit }}</p>
+                        <p class="text-sm text-slate-500 mt-1">Minimum pemesanan: {{ $product->min_order_qty }}
+                            {{ $product->unit }}</p>
                     </div>
                     <form method="POST" action="{{ route('cart.store') }}">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <div x-data="{ quantity: 1 }" class="mt-8 space-y-4">
+                        <div x-data="{ quantity: {{ $product->min_order_qty }}, minQty: {{ $product->min_order_qty }}, increment: {{ $product->increment_qty }} }" class="mt-8 space-y-4">
                             <div class="flex items-center justify-between">
                                 <label class="font-bold text-dark">Jumlah</label>
                                 <div class="flex items-center border-2 border-slate-200 rounded-lg">
                                     <button type="button"
-                                        @click="{{ $product->stock_quantity > 0 ? 'quantity = Math.max(1, quantity - 1)' : '' }}"
+                                        @click="{{ $product->stock_quantity > 0 ? 'quantity = Math.max(minQty, quantity - increment)' : '' }}"
+                                        :disabled="quantity <= minQty"
+                                        :class="quantity <= minQty ? 'opacity-50 cursor-not-allowed' : ''"
                                         class="px-4 py-2.5 text-slate-500 hover:bg-slate-100 rounded-l-md transition">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M20 12H4" />
                                         </svg>
                                     </button>
-                                    <input type="text" name="quantity" x-model="quantity" :value="1"
-                                        class="w-16 text-center text-lg font-bold border-none focus:ring-0 focus:outline-none"
+                                    <input type="text" name="quantity" x-model="quantity"
+                                        :value="{{ $product->min_order_qty }}"
+                                        class="w-20 text-center text-lg font-bold border-none focus:ring-0 focus:outline-none"
                                         readonly required>
-                                    <button type="button" @click="{{ $product->stock_quantity > 0 ? 'quantity++' : '' }}"
+                                    <button type="button"
+                                        @click="{{ $product->stock_quantity > 0 ? 'quantity += increment' : '' }}"
                                         class="px-4 py-2.5 text-slate-500 hover:bg-slate-100 rounded-r-md transition">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -125,6 +130,8 @@
                                     </button>
                                 </div>
                             </div>
+                            <p class="text-xs text-slate-500">Minimal: {{ $product->min_order_qty }} {{ $product->unit }}
+                                | Kelipatan: {{ $product->increment_qty }} {{ $product->unit }}</p>
                             <button type="submit"
                                 class="w-full flex items-center justify-center gap-3 bg-primary-600 text-white px-8 py-4 rounded-xl text-lg font-bold hover:bg-primary-700 transition-all duration-300 shadow-lg hover:shadow-primary-300 transform hover:-translate-y-0.5 @if ($product->stock_quantity <= 0) opacity-50 cursor-not-allowed @else hover:opacity-90 @endif"
                                 @if ($product->stock_quantity <= 0) disabled @endif>
@@ -206,7 +213,11 @@
                             </div>
                             <div>
                                 <dt class="font-bold text-dark">Minimum Order</dt>
-                                <dd>1 {{ $product->unit ?? 'kg' }}</dd>
+                                <dd>{{ $product->min_order_qty }} {{ $product->unit }}</dd>
+                            </div>
+                            <div>
+                                <dt class="font-bold text-dark">Kelipatan Pembelian</dt>
+                                <dd>{{ $product->increment_qty }} {{ $product->unit }}</dd>
                             </div>
                         </dl>
                     </div>
@@ -286,8 +297,12 @@
                     <div class="space-y-4">
                         <div>
                             <label for="sub-quantity" class="font-semibold text-dark">Kuantitas per Pengiriman</label>
-                            <input type="number" id="sub-quantity" name="quantity" value="1" min="1"
+                            <input type="number" id="sub-quantity" name="quantity"
+                                value="{{ $product->min_order_qty }}" min="{{ $product->min_order_qty }}"
+                                step="{{ $product->increment_qty }}"
                                 class="mt-2 w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:ring-primary-500 focus:border-primary-500">
+                            <p class="text-xs text-slate-500 mt-1">Minimal: {{ $product->min_order_qty }}
+                                {{ $product->unit }}, Kelipatan: {{ $product->increment_qty }} {{ $product->unit }}</p>
                         </div>
                         <div>
                             <label for="sub-frequency" class="font-semibold text-dark">Frekuensi</label>

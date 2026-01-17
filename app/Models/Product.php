@@ -21,6 +21,17 @@ class Product extends Model implements Buyable
         'id'
     ];
 
+    public const MOQ_CONFIG = [
+        'kg' => ['min' => 50, 'increment' => 10],
+        'ikat' => ['min' => 20, 'increment' => 5],
+        'buah' => ['min' => 10, 'increment' => 5],
+        'sisir' => ['min' => 10, 'increment' => 5],
+        'ekor' => ['min' => 10, 'increment' => 5],
+        'pack' => ['min' => 20, 'increment' => 5],
+        'butir' => ['min' => 100, 'increment' => 50],
+        'default' => ['min' => 50, 'increment' => 10],
+    ];
+
     public function getRouteKeyName(): string
     {
         return 'slug';
@@ -106,6 +117,58 @@ class Product extends Model implements Buyable
                     ->orWhere('expires_at', '>=', now());
             })
             ->first();
+    }
+
+    public function getMinOrderQtyAttribute($value)
+    {
+        // If custom MOQ is set in database, use it
+        if (!is_null($value)) {
+            return $value;
+        }
+
+        // Otherwise use unit-based default
+        $config = self::MOQ_CONFIG[$this->unit] ?? self::MOQ_CONFIG['default'];
+        return $config['min'];
+    }
+
+    public function getIncrementQtyAttribute($value)
+    {
+        // If custom increment is set in database, use it
+        if (!is_null($value)) {
+            return $value;
+        }
+
+        // Otherwise use unit-based default
+        $config = self::MOQ_CONFIG[$this->unit] ?? self::MOQ_CONFIG['default'];
+        return $config['increment'];
+    }
+    public function validateQuantity(int $quantity): array
+    {
+        $minQty = $this->min_order_qty;
+        $incrementQty = $this->increment_qty;
+
+        if ($quantity < $minQty) {
+            return [
+                'valid' => false,
+                'message' => "Minimal pembelian untuk {$this->name} adalah {$minQty} {$this->unit}"
+            ];
+        }
+
+        // Check if quantity is a valid increment from minimum
+        $diff = $quantity - $minQty;
+        if ($diff % $incrementQty !== 0) {
+            return [
+                'valid' => false,
+                'message' => "Jumlah pembelian harus kelipatan {$incrementQty} {$this->unit} dari minimal {$minQty} {$this->unit}"
+            ];
+        }
+
+        return ['valid' => true, 'message' => ''];
+    }
+
+    public function isQuantityValid(int $quantity): bool
+    {
+        return $this->validateQuantity($quantity)['valid'];
     }
 
     public function getDiscountedPrice()

@@ -77,6 +77,20 @@ class ProductResource extends Resource
                                 ->label('Jumlah Stok')
                                 ->required()
                                 ->numeric(),
+                            
+                            Forms\Components\TextInput::make('min_order_qty')
+                                ->label('Minimal Pembelian (MOQ)')
+                                ->numeric()
+                                ->minValue(1)
+                                ->helperText('Kosongkan untuk menggunakan default otomatis berdasarkan satuan. Contoh default: kg=50, ikat=20, buah=10')
+                                ->placeholder('Default otomatis'),
+                            
+                            Forms\Components\TextInput::make('increment_qty')
+                                ->label('Kelipatan Pembelian')
+                                ->numeric()
+                                ->minValue(1)
+                                ->helperText('Kosongkan untuk menggunakan default otomatis. Contoh: kg=10, ikat=5')
+                                ->placeholder('Default otomatis'),
                         ])->columns(3),
 
                     Forms\Components\Wizard\Step::make('Media & Status')
@@ -119,6 +133,17 @@ class ProductResource extends Resource
                     ->label('Harga')
                     ->money('IDR')
                     ->sortable(),
+                
+                Tables\Columns\TextColumn::make('unit')
+                    ->label('Satuan')
+                    ->badge()
+                    ->color('info'),
+                
+                Tables\Columns\TextColumn::make('min_order_qty')
+                    ->label('MOQ')
+                    ->numeric()
+                    ->formatStateUsing(fn($record) => $record->min_order_qty . ' ' . $record->unit)
+                    ->tooltip('Minimal Order Quantity'),
 
                 Tables\Columns\TextColumn::make('stock_quantity')
                     ->label('Stok')

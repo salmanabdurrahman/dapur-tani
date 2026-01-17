@@ -12,7 +12,12 @@
                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                             <div class="space-y-6 divide-y divide-slate-100">
                                 @foreach ($cartItems as $item)
-                                    <div class="flex items-center gap-4 pt-6 first:pt-0" x-data="{ quantity: {{ $item->qty }} }">
+                                    @php
+                                        $product = App\Models\Product::find($item->id);
+                                        $minQty = $product ? $product->min_order_qty : 1;
+                                        $increment = $product ? $product->increment_qty : 1;
+                                    @endphp
+                                    <div class="flex items-center gap-4 pt-6 first:pt-0" x-data="{ quantity: {{ $item->qty }}, minQty: {{ $minQty }}, increment: {{ $increment }} }">
                                         <img src="{{ Storage::url($item->options->image) }}" alt="{{ $item->name }}"
                                             class="w-28 h-28 object-cover rounded-lg flex-shrink-0" loading="lazy">
                                         <div class="flex-grow">
@@ -20,16 +25,23 @@
                                             <p class="text-sm text-slate-500 mt-1">Rp
                                                 {{ number_format($item->price, 0, ',', '.') }} / {{ $item->options->unit }}
                                             </p>
+                                            <p class="text-xs text-slate-400 mt-1">Min: {{ $minQty }}
+                                                {{ $item->options->unit }} | Kelipatan: {{ $increment }}
+                                                {{ $item->options->unit }}</p>
                                             <div class="flex items-center gap-2 mt-4">
                                                 <div class="flex items-center border-2 border-slate-200 rounded-lg">
-                                                    <button type="button" @click="quantity = Math.max(1, quantity - 1)"
+                                                    <button type="button"
+                                                        @click="quantity = Math.max(minQty, quantity - increment)"
+                                                        :disabled="quantity <= minQty"
+                                                        :class="quantity <= minQty ? 'opacity-50 cursor-not-allowed' : ''"
                                                         class="px-3 py-2 text-slate-500 hover:bg-slate-100 rounded-l-md transition">
                                                         <i class='bx bx-minus text-lg'></i>
                                                     </button>
-                                                    <input type="text" :value="quantity" value="{{ $item->qty }}"
+                                                    <input type="text" :value="quantity"
+                                                        value="{{ $item->qty }}"
                                                         class="w-12 text-center text-lg font-bold border-none focus:ring-0 outline-none"
                                                         readonly>
-                                                    <button type="button" @click="quantity++"
+                                                    <button type="button" @click="quantity += increment"
                                                         class="px-3 py-2 text-slate-500 hover:bg-slate-100 rounded-r-md transition">
                                                         <i class='bx bx-plus text-lg'></i>
                                                     </button>
