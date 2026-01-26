@@ -16,9 +16,34 @@
                 <p class="mt-2 text-slate-500">Pesanan Anda dengan nomor <strong
                         class="text-dark">{{ $order->order_number }}</strong> telah kami terima. Segera selesaikan
                     pembayaran.</p>
+
+                @if (isset($creditAmount) && $creditAmount > 0)
+                    <div class="mt-6 p-4 bg-green-50 rounded-xl border border-green-200 text-left">
+                        <h3 class="font-bold text-green-800 mb-2">Rincian Pembayaran</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Total Pesanan</span>
+                                <span class="font-semibold text-dark">Rp
+                                    {{ number_format($order->total_amount, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="flex justify-between text-green-600">
+                                <span>Dibayar dengan Kredit</span>
+                                <span class="font-semibold">- Rp {{ number_format($creditAmount, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="flex justify-between pt-2 border-t border-green-200 text-dark font-bold">
+                                <span>Sisa Bayar via Midtrans</span>
+                                <span>Rp {{ number_format($midtransAmount, 0, ',', '.') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <button id="pay-button"
-                    class="inline-block mt-8 bg-primary-600 text-white px-8 py-4 rounded-lg font-bold hover:bg-primary-700 transition-colors">Bayar
-                    Sekarang</button>
+                    class="inline-block mt-8 bg-primary-600 text-white px-8 py-4 rounded-lg font-bold hover:bg-primary-700 transition-colors">
+                    Bayar Rp
+                    {{ isset($midtransAmount) ? number_format($midtransAmount, 0, ',', '.') : number_format($order->total_amount, 0, ',', '.') }}
+                    Sekarang
+                </button>
             </div>
         </section>
     </main>

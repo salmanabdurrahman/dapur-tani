@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\BuyerAuthController;
 use App\Http\Controllers\Auth\BuyerGoogleLoginController;
 use App\Http\Controllers\Buyer\CheckoutController;
+use App\Http\Controllers\Buyer\CreditController;
 use App\Http\Controllers\Buyer\DashboardController;
 use App\Http\Controllers\Buyer\FarmingContractController;
 use App\Http\Controllers\Buyer\OrderController;
@@ -68,6 +69,7 @@ Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function
     Route::resource('wishlists', WishlistController::class)->only(['index', 'store', 'destroy']);
     Route::resource('contracts', FarmingContractController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('contracts/{contract}/submit', [FarmingContractController::class, 'submit'])->name('contracts.submit');
+    Route::resource('credit', CreditController::class)->only(['index', 'create', 'store', 'show']);
     Route::get('settings', [ProfileController::class, 'edit'])->name('settings.edit');
     Route::put('settings/profile', [ProfileController::class, 'updateProfile'])->name('settings.updateProfile');
     Route::put('settings/address', [ProfileController::class, 'updateAddress'])->name('settings.updateAddress');

@@ -119,4 +119,22 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(FarmingContract::class, 'supplier_id');
     }
+
+    public function buyerCreditLimits(): HasMany
+    {
+        return $this->hasMany(CreditLimit::class, 'buyer_id');
+    }
+
+    public function supplierCreditLimits(): HasMany
+    {
+        return $this->hasMany(CreditLimit::class, 'supplier_id');
+    }
+
+    public function getCreditLimitForSupplier(int $supplierId): ?CreditLimit
+    {
+        return $this->buyerCreditLimits()
+            ->where('supplier_id', $supplierId)
+            ->where('status', \App\Enums\CreditStatus::APPROVED)
+            ->first();
+    }
 }
