@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\StoreCartRequest;
 use App\Http\Requests\Frontend\UpdateCartRequest;
+use App\Models\PriceNegotiation;
 use App\Models\Product;
 use Gloudemans\Shoppingcart\Facades\Cart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
@@ -41,6 +43,20 @@ class CartController extends Controller
         try {
             $product = Product::findOrFail($validated['product_id']);
             $price = $product->getDiscountedPrice() ?? $product->price;
+            $negotiatedPrice = null;
+            $isNegotiatedPrice = false;
+
+            // Check for valid negotiated price if user is authenticated
+            if (Auth::check()) {
+                $negotiation = PriceNegotiation::findValidForBuyerProduct(Auth::id(), $product->id);
+                if ($negotiation && $negotiation->meetsMinQuantity($validated['quantity'])) {
+                    $negotiatedPrice = $negotiation->getEffectivePrice();
+                    if ($negotiatedPrice < $price) {
+                        $price = $negotiatedPrice;
+                        $isNegotiatedPrice = true;
+                    }
+                }
+            }
 
             // Validate MOQ
             $validation = $product->validateQuantity($validated['quantity']);
@@ -61,10 +77,17 @@ class CartController extends Controller
                 [
                     'image' => $product->main_image_path,
                     'unit' => $product->unit,
+                    'is_negotiated' => $isNegotiatedPrice,
+                    'original_price' => $product->price,
                 ]
             );
 
-            return redirect()->route('cart.index')->with('success', 'Produk berhasil ditambahkan ke keranjang.');
+            $successMessage = 'Produk berhasil ditambahkan ke keranjang.';
+            if ($isNegotiatedPrice) {
+                $successMessage .= ' (Harga khusus diterapkan!)';
+            }
+
+            return redirect()->route('cart.index')->with('success', $successMessage);
         } catch (\Exception $e) {
             Log::error('Cart item addition failed', [
                 'error' => $e->getMessage(),

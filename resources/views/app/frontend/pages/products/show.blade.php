@@ -189,6 +189,11 @@
                                 <i class='bx bx-file text-xl'></i>
                                 <span>Buat Kontrak Farming</span>
                             </a>
+                            <a href="{{ route('buyer.negotiations.create', ['product_id' => $product->id]) }}"
+                                class="w-full flex items-center justify-center gap-3 border-2 border-amber-500 text-amber-600 px-8 py-3.5 rounded-xl text-lg font-bold hover:bg-amber-50 transition-all">
+                                <i class='bx bx-conversation text-xl'></i>
+                                <span>Minta Harga Khusus</span>
+                            </a>
                         @endauth
                     </div>
                     <div class="mt-8 pt-6 border-t border-slate-200">

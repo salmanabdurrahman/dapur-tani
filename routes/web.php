@@ -6,6 +6,7 @@ use App\Http\Controllers\Buyer\CheckoutController;
 use App\Http\Controllers\Buyer\CreditController;
 use App\Http\Controllers\Buyer\DashboardController;
 use App\Http\Controllers\Buyer\FarmingContractController;
+use App\Http\Controllers\Buyer\NegotiationController;
 use App\Http\Controllers\Buyer\OrderController;
 use App\Http\Controllers\Buyer\ProfileController;
 use App\Http\Controllers\Buyer\RecurringOrderController;
@@ -70,6 +71,9 @@ Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function
     Route::resource('contracts', FarmingContractController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('contracts/{contract}/submit', [FarmingContractController::class, 'submit'])->name('contracts.submit');
     Route::resource('credit', CreditController::class)->only(['index', 'create', 'store', 'show']);
+    Route::resource('negotiations', NegotiationController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('negotiations/{negotiation}/accept', [NegotiationController::class, 'accept'])->name('negotiations.accept');
+    Route::post('negotiations/{negotiation}/reject', [NegotiationController::class, 'reject'])->name('negotiations.reject');
     Route::get('settings', [ProfileController::class, 'edit'])->name('settings.edit');
     Route::put('settings/profile', [ProfileController::class, 'updateProfile'])->name('settings.updateProfile');
     Route::put('settings/address', [ProfileController::class, 'updateAddress'])->name('settings.updateAddress');
