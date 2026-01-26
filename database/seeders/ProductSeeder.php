@@ -171,7 +171,7 @@ class ProductSeeder extends Seeder
                     'description' => "Produk dari {$business}. {$this->randomDescription()}",
                     'price' => $price,
                     'unit' => $unit,
-                    'stock_quantity' => rand(50, 200),
+                    'stock_quantity' => rand(1300, 2000),
                     'main_image_path' => 'product-images/placeholder.jpg',
                     'is_active' => true,
                     'view_count' => rand(60, 300),
