@@ -8,6 +8,7 @@ use App\Http\Controllers\Buyer\OrderController;
 use App\Http\Controllers\Buyer\ProfileController;
 use App\Http\Controllers\Buyer\RecurringOrderController;
 use App\Http\Controllers\Buyer\ReviewController;
+use App\Http\Controllers\Buyer\WishlistController;
 use App\Http\Controllers\Frontend\AboutUsController;
 use App\Http\Controllers\Frontend\CartController;
 use App\Http\Controllers\Frontend\ContactController;
@@ -63,6 +64,7 @@ Route::middleware('role:buyer')->prefix('buyer')->name('buyer.')->group(function
     Route::post('orders/{order}/review', [ReviewController::class, 'store'])->name('orders.review.store');
     Route::get('orders/{order}/invoice', [OrderController::class, 'printInvoice'])->name('orders.invoice');
     Route::resource('recurring-orders', RecurringOrderController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('wishlists', WishlistController::class)->only(['index', 'store', 'destroy']);
     Route::get('settings', [ProfileController::class, 'edit'])->name('settings.edit');
     Route::put('settings/profile', [ProfileController::class, 'updateProfile'])->name('settings.updateProfile');
     Route::put('settings/address', [ProfileController::class, 'updateAddress'])->name('settings.updateAddress');

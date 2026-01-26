@@ -10,7 +10,7 @@
                 <div x-data="{ mainImage: '{{ $product->main_image_path ? Storage::url($product->main_image_path) : 'https://via.placeholder.com/600x400?text=No+Image' }}' }">
                     <div class="mb-4 bg-white p-4 rounded-2xl shadow-lg border border-slate-200">
                         <img :src="mainImage" alt="{{ $product->name }}"
-                            class="w-full h-96 object-fit-contain rounded-xl @if ($product->stock_quantity <= 0) grayscale-[50%] opacity-50 @endif"
+                            class="w-full h-96 object-fit-contain rounded-xl @if ($product->stock_quantity <= 0) grayscale-50 opacity-50 @endif"
                             loading="lazy">
                     </div>
                     <div class="grid grid-cols-4 gap-4">
@@ -35,9 +35,9 @@
                         @foreach ($gallery as $img)
                             <div @click="mainImage = '{{ $img }}'"
                                 class="rounded-xl cursor-pointer ring-2 ring-transparent hover:ring-primary-600 transition-all"
-                                :class="{ '!ring-primary-600': mainImage === '{{ $img }}' }">
+                                :class="{ 'ring-primary-600!': mainImage === '{{ $img }}' }">
                                 <img src="{{ $img }}"
-                                    class="w-full h-24 object-cover rounded-lg @if ($product->stock_quantity <= 0) grayscale-[50%] opacity-50 @endif"
+                                    class="w-full h-24 object-cover rounded-lg @if ($product->stock_quantity <= 0) grayscale-50 opacity-50 @endif"
                                     loading="lazy">
                             </div>
                         @endforeach
@@ -99,10 +99,10 @@
                         <p class="text-sm text-slate-500 mt-1">Minimum pemesanan: {{ $product->min_order_qty }}
                             {{ $product->unit }}</p>
                     </div>
-                    <form method="POST" action="{{ route('cart.store') }}">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <div x-data="{ quantity: {{ $product->min_order_qty }}, minQty: {{ $product->min_order_qty }}, increment: {{ $product->increment_qty }} }" class="mt-8 space-y-4">
+                    <div x-data="{ quantity: {{ $product->min_order_qty }}, minQty: {{ $product->min_order_qty }}, increment: {{ $product->increment_qty }} }" class="mt-8 space-y-4">
+                        <form method="POST" action="{{ route('cart.store') }}">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
                             <div class="flex items-center justify-between">
                                 <label class="font-bold text-dark">Jumlah</label>
                                 <div class="flex items-center border-2 border-slate-200 rounded-lg">
@@ -130,10 +130,11 @@
                                     </button>
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-500">Minimal: {{ $product->min_order_qty }} {{ $product->unit }}
+                            <p class="text-xs text-slate-500 mt-4">Minimal: {{ $product->min_order_qty }}
+                                {{ $product->unit }}
                                 | Kelipatan: {{ $product->increment_qty }} {{ $product->unit }}</p>
                             <button type="submit"
-                                class="w-full flex items-center justify-center gap-3 bg-primary-600 text-white px-8 py-4 rounded-xl text-lg font-bold hover:bg-primary-700 transition-all duration-300 shadow-lg hover:shadow-primary-300 transform hover:-translate-y-0.5 @if ($product->stock_quantity <= 0) opacity-50 cursor-not-allowed @else hover:opacity-90 @endif"
+                                class="mt-4 w-full flex items-center justify-center gap-3 bg-primary-600 text-white px-8 py-4 rounded-xl text-lg font-bold hover:bg-primary-700 transition-all duration-300 shadow-lg hover:shadow-primary-300 transform hover:-translate-y-0.5 @if ($product->stock_quantity <= 0) opacity-50 cursor-not-allowed @else hover:opacity-90 @endif"
                                 @if ($product->stock_quantity <= 0) disabled @endif>
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                     stroke="currentColor">
@@ -142,13 +143,47 @@
                                 </svg>
                                 <span>Tambah ke Keranjang</span>
                             </button>
-                            <button @click="subscribeModalOpen = true" type="button"
-                                class="mt-4 w-full flex items-center justify-center gap-3 border-2 border-primary-600 text-primary-600 px-8 py-3.5 rounded-xl text-lg font-bold hover:bg-primary-50 transition-all">
-                                <i class='bx bx-calendar-event text-xl'></i>
-                                <span>Jadikan Pesanan Rutin</span>
-                            </button>
-                        </div>
-                    </form>
+                        </form>
+                        <button @click="subscribeModalOpen = true" type="button"
+                            class="w-full flex items-center justify-center gap-3 border-2 border-primary-600 text-primary-600 px-8 py-3.5 rounded-xl text-lg font-bold hover:bg-primary-50 transition-all">
+                            <i class='bx bx-calendar-event text-xl'></i>
+                            <span>Jadikan Pesanan Rutin</span>
+                        </button>
+                        @auth
+                            @php
+                                $inWishlist = auth()->user()->hasInWishlist($product);
+                            @endphp
+                            @if ($inWishlist)
+                                <form
+                                    action="{{ route('buyer.wishlists.destroy', auth()->user()->wishlists()->where('product_id', $product->id)->first()) }}"
+                                    method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="w-full flex items-center justify-center gap-3 border-2 border-red-500 text-red-500 px-8 py-3.5 rounded-xl text-lg font-bold hover:bg-red-50 transition-all">
+                                        <i class='bx bxs-heart text-xl'></i>
+                                        <span>Hapus dari Wishlist</span>
+                                    </button>
+                                </form>
+                            @else
+                                <form action="{{ route('buyer.wishlists.store') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                    <button type="submit"
+                                        class="w-full flex items-center justify-center gap-3 border-2 border-slate-300 text-slate-600 px-8 py-3.5 rounded-xl text-lg font-bold hover:border-red-400 hover:text-red-500 hover:bg-red-50 transition-all">
+                                        <i class='bx bx-heart text-xl'></i>
+                                        <span>Tambah ke Wishlist</span>
+                                    </button>
+                                </form>
+                            @endif
+                        @else
+                            <a href="{{ route('auth.create') }}"
+                                class="w-full flex items-center justify-center gap-3 border-2 border-slate-300 text-slate-600 px-8 py-3.5 rounded-xl text-lg font-bold hover:border-red-400 hover:text-red-500 hover:bg-red-50 transition-all">
+                                <i class='bx bx-heart text-xl'></i>
+                                <span>Tambah ke Wishlist</span>
+                            </a>
+                        @endauth
+                    </div>
                     <div class="mt-8 pt-6 border-t border-slate-200">
                         <p class="font-bold text-dark mb-3">Informasi Pemasok</p>
                         <div class="flex items-center">
@@ -252,7 +287,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                     @foreach ($randomProducts as $randomProduct)
                         <div
-                            class="bg-white rounded-xl shadow-lg overflow-hidden group transition-all duration-300 hover:shadow-2xl hover:-translate-y-1.5">
+                            class="bg-white rounded-xl shadow-lg overflow-hidden group transition-all duration-300 hover:shadow-2xl hover:-translate-y-1.5 relative">
                             <a href="{{ route('products.show', $randomProduct) }}" class="block">
                                 <div class="relative">
                                     <img src="{{ Storage::url($randomProduct->main_image_path) }}"
@@ -278,6 +313,39 @@
                                     </div>
                                 </div>
                             </a>
+                            @auth
+                                @php
+                                    $inRandomWishlist = auth()->user()->hasInWishlist($randomProduct);
+                                @endphp
+                                @if ($inRandomWishlist)
+                                    <form
+                                        action="{{ route('buyer.wishlists.destroy', auth()->user()->wishlists()->where('product_id', $randomProduct->id)->first()) }}"
+                                        method="POST" class="absolute top-3 right-3">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            class="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-red-50 transition-all group/wishlist">
+                                            <i class='bx bxs-heart text-xl text-red-500'></i>
+                                        </button>
+                                    </form>
+                                @else
+                                    <form action="{{ route('buyer.wishlists.store') }}" method="POST"
+                                        class="absolute top-3 right-3">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $randomProduct->id }}">
+                                        <button type="submit"
+                                            class="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-red-50 transition-all group/wishlist">
+                                            <i
+                                                class='bx bx-heart text-xl text-slate-400 group-hover/wishlist:text-red-500'></i>
+                                        </button>
+                                    </form>
+                                @endif
+                            @else
+                                <a href="{{ route('auth.create') }}"
+                                    class="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-red-50 transition-all group/wishlist">
+                                    <i class='bx bx-heart text-xl text-slate-400 group-hover/wishlist:text-red-500'></i>
+                                </a>
+                            @endauth
                         </div>
                     @endforeach
                 </div>

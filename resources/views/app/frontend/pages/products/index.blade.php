@@ -188,7 +188,7 @@
                                         <div class="relative">
                                             <img src="{{ Storage::url($product->main_image_path) }}"
                                                 alt="{{ $product->name }}"
-                                                class="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-110 @if ($product->stock_quantity <= 0) grayscale-[80%] opacity-50 @endif"
+                                                class="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-110 @if ($product->stock_quantity <= 0) grayscale-80 opacity-50 @endif"
                                                 loading="lazy">
                                             @if ($product->stock_quantity <= 0)
                                                 <div class="absolute inset-0 bg-black/50 flex items-center justify-center">
@@ -199,6 +199,35 @@
                                                     class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-dark">
                                                     {{ $product->category->name }}</div>
                                             @endif
+                                            @auth
+                                                @php
+                                                    $inWishlist = auth()->user()->hasInWishlist($product);
+                                                @endphp
+                                                @if ($inWishlist)
+                                                    <form
+                                                        action="{{ route('buyer.wishlists.destroy', auth()->user()->wishlists()->where('product_id', $product->id)->first()) }}"
+                                                        method="POST" class="absolute top-4 right-4">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="bg-white/90 backdrop-blur-sm p-2 rounded-full text-red-500 hover:bg-red-50 transition-colors"
+                                                            title="Hapus dari Wishlist">
+                                                            <i class='bx bxs-heart text-xl'></i>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <form action="{{ route('buyer.wishlists.store') }}" method="POST"
+                                                        class="absolute top-4 right-4">
+                                                        @csrf
+                                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                                        <button type="submit"
+                                                            class="bg-white/90 backdrop-blur-sm p-2 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                                                            title="Tambah ke Wishlist">
+                                                            <i class='bx bx-heart text-xl'></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            @endauth
                                         </div>
                                         <div class="p-5 flex flex-col">
                                             <h3 class="text-lg font-bold text-dark mb-1 truncate">{{ $product->name }}
