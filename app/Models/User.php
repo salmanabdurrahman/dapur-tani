@@ -109,4 +109,14 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->wishlists()->where('product_id', $product->id)->exists();
     }
+
+    public function buyerContracts(): HasMany
+    {
+        return $this->hasMany(FarmingContract::class, 'buyer_id');
+    }
+
+    public function supplierContracts(): HasMany
+    {
+        return $this->hasMany(FarmingContract::class, 'supplier_id');
+    }
 }

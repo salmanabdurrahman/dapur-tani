@@ -183,6 +183,13 @@
                                 <span>Tambah ke Wishlist</span>
                             </a>
                         @endauth
+                        @auth
+                            <a href="{{ route('buyer.contracts.create', ['product_id' => $product->id]) }}"
+                                class="w-full flex items-center justify-center gap-3 border-2 border-green-600 text-green-600 px-8 py-3.5 rounded-xl text-lg font-bold hover:bg-green-50 transition-all">
+                                <i class='bx bx-file text-xl'></i>
+                                <span>Buat Kontrak Farming</span>
+                            </a>
+                        @endauth
                     </div>
                     <div class="mt-8 pt-6 border-t border-slate-200">
                         <p class="font-bold text-dark mb-3">Informasi Pemasok</p>
